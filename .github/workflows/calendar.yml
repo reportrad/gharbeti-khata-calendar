@@ -1,0 +1,83 @@
+# Keeps the calendar in step with the government's Panchanga. README.md says how.
+name: Calendar
+
+on:
+  schedule:
+    - cron: "15 1 * * 1" # Monday 7:00 in Kathmandu
+    - cron: "15 1 * 4,5 0,2-6" # in April and May, when a new year is published, the other days too
+  push:
+    branches: [main]
+    paths: [calendar.txt] # corrected by hand
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: calendar
+
+env:
+  PYTHONPATH: libraries
+
+jobs:
+  # Opens files from the internet, so it has no key and may change nothing
+  look:
+    name: Look for a new Panchanga
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      found: ${{ steps.look.outputs.found }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # not the commit that started the run: an earlier run may have added one since
+          persist-credentials: false
+      - name: Get the libraries
+        run: |
+          python3 -m pip install --target libraries --require-hashes --only-binary :all: -r requirements-look.txt
+      - name: Look
+        id: look
+        run: |
+          found=$(python3 -m panchanga look)
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Check, sign and publish
+    needs: look
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Get the libraries
+        run: |
+          python3 -m pip install --target libraries --require-hashes --only-binary :all: -r requirements-publish.txt
+      - name: Check and sign
+        id: publish
+        env:
+          FOUND: ${{ needs.look.outputs.found }}
+          CALENDAR_KEY: ${{ secrets.CALENDAR_KEY }}
+        run: |
+          summary=$(python3 -m panchanga publish)
+          echo "$summary"
+          echo "summary=$summary" >> "$GITHUB_OUTPUT"
+      - name: Publish what changed
+        env:
+          SUMMARY: ${{ steps.publish.outputs.summary }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git diff --cached --quiet || { git commit --message "$SUMMARY" && git push; }
+      - name: Tell when a person should look
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SO_FAR: ${{ job.status }}
+        run: bash .github/tell.sh

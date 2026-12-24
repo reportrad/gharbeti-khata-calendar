@@ -1,0 +1,31 @@
+# Every change to the program must pass these.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: [calendar.txt, sources.json, "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the libraries
+        run: |
+          python3 -m pip install --target libraries --require-hashes --only-binary :all: \
+            -r requirements-look.txt -r requirements-publish.txt
+      - name: Test, also with the two real Panchangas from the committee's site
+        run: python3 -m unittest --verbose
+        env:
+          PYTHONPATH: libraries
+          REAL_PANCHANGAS: "yes"
