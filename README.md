@@ -40,6 +40,12 @@ A tithi that the calculation rules out is refused here too.
 
 The private half is only in this repository’s secret `CALENDAR_KEY`. It never goes into a file, an issue or a chat. Whoever has it could sign a false calendar.
 
+Changing to another key takes three steps, in this order. Until the last one is done, phones keep the calendar they have.
+
+1. Give the new key a name of its own and put its public half into the app, beside the old one. Phones pick the public half by that name.
+2. When most phones have that version, put the new private half into `CALENDAR_KEY`, and its name into `KEY_NAME` in [signing.py](panchanga/signing.py).
+3. Start [the calendar run](.github/workflows/calendar.yml). It signs the same calendar again with the new key.
+
 ## The format
 
 Plain text, one item per line, single spaces:
