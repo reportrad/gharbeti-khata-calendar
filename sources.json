@@ -1,4 +1,10 @@
 {
-  "last_check": null,
-  "years": {}
+  "last_check": "2026-12-24",
+  "years": {
+    "2083": {
+      "pdf": "https://giwmscdnone.gov.np/media/pages/files/FORMAT-2083-A_7f75xmb.pdf",
+      "read_on": "2026-12-24",
+      "sha256": "e7615a149018edd41e6239f7d0ed0c513f94e0566277dca7af41347c62713bde"
+    }
+  }
 }
