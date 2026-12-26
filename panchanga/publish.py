@@ -36,13 +36,23 @@ def publish(folder: Path, found_text: str, key_text: str, today: date) -> List[s
     _check_by_calculation(calendar)
     _check_issue(calendar, _read(folder, SIGNED))
     _write(folder, CALENDAR, calendar.text())
-    _write(folder, SOURCES, json.dumps(sources, indent=2, sort_keys=True) + "\n")
+    _write(folder, SOURCES, _as_text(sources))
     problems += _overdue(calendar, sources, today, found.get("site", ""))
     try:
         _sign(folder, calendar, key_text)
     except signing.WrongKey as problem:
         problems.append(f"The calendar is not signed: {problem}.")
     return problems
+
+
+def note_the_run(folder: Path, today: date) -> None:
+    """
+    Every run leaves its day, also when the committee's site is down or a year was refused. That shows that the runs go
+    on, and it is a change: GitHub stops the timed runs of a public repository in which nothing happens for 60 days.
+    """
+    sources = json.loads(_read(folder, SOURCES))
+    sources["last_run"] = today.isoformat()
+    _write(folder, SOURCES, _as_text(sources))
 
 
 def _check_by_calculation(calendar: Calendar) -> None:
@@ -81,6 +91,10 @@ def _sign(folder: Path, calendar: Calendar, key_text: str) -> None:
     if signing.split(signed)[0] != calendar.text() or not signing.is_signed_by(signed, key):
         _write(folder, SIGNED, signing.sign(calendar.text(), key))
     _write(folder, PUBLIC_KEY, signing.public_key_text(key) + "\n")
+
+
+def _as_text(sources: Dict) -> str:
+    return json.dumps(sources, indent=2, sort_keys=True) + "\n"
 
 
 def _read(folder: Path, name: str) -> str:
