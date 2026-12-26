@@ -7,7 +7,7 @@ The length of every Nepali month from 2000 to 2095, and the tithi of every day o
 | [calendar.txt](calendar.txt) | The calendar as plain text |
 | [calendar-signed.txt](calendar-signed.txt) | The same, with a signature under it. This is the one phones download |
 | [calendar-public-key.txt](calendar-public-key.txt) | The half of the key that checks the signature. It is not a secret |
-| [sources.json](sources.json) | Which PDF each year was read from, and when the committee’s site was last reached |
+| [sources.json](sources.json) | Which PDF each year was read from, when the committee’s site was last reached (`last_check`), and when the program last ran (`last_run`) |
 | [panchanga](panchanga) | The program that keeps them up to date |
 
 This is not a publication of the committee. Where it differs from the printed Panchanga, the Panchanga is right.
@@ -27,6 +27,8 @@ Every Monday at 7:00 in the morning in Kathmandu, and every day in April and May
 Nothing is guessed. If one day doesn’t fit, the whole year is refused and phones keep the calendar they have. Then the run opens an [issue](../../issues) here that says what is wrong. It does the same when the site can’t be read for three weeks, or when a year is a month old and still not here.
 
 The program that opens the PDFs runs on a separate machine without the key, so a harmful PDF can’t take it.
+
+**If the runs themselves stop,** nobody is told, because an issue is opened only by a run. So every run leaves its day as `last_run` in [sources.json](sources.json), also when the site is down. When that day is more than two weeks old, open [the calendar run](../../actions/workflows/calendar.yml), press “Enable workflow” if it is there, and then “Run workflow”. GitHub [stops timed runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) in a public repository where nothing happens for 60 days. The day that each run leaves is a change, so that shouldn’t happen here.
 
 ## Correcting it by hand
 

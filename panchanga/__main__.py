@@ -25,18 +25,20 @@ def main(command: str, folder: Path = Path(__file__).resolve().parent.parent) ->
         sources = json.loads((folder / "sources.json").read_text(encoding="utf-8"))
         print(json.dumps(look(calendar, sources["years"], today)))
     elif command == "publish":
-        from .publish import publish
+        from .publish import note_the_run, publish
 
         try:
             problems = publish(folder, os.environ.get("FOUND", ""), os.environ.get("CALENDAR_KEY", ""), today)
         except NotACalendar as problem:
             problems = [f"The calendar was not published: {problem}."]
+        note_the_run(folder, today)
         (folder / "problems.txt").write_text("".join(f"- {problem}\n" for problem in problems), encoding="utf-8")
         calendar = calendar_file.parse((folder / "calendar.txt").read_text(encoding="utf-8"))
         official = max(year.number for year in calendar.years if year.source == "official")
-        print(f"Checked on {today}: issue {calendar.issue}, official up to {official}")
+        print(f"Run of {today}: issue {calendar.issue}, official up to {official}")
     else:
         sys.exit(__doc__)
 
 
-main(sys.argv[1] if len(sys.argv) == 2 else "")
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) == 2 else "")
