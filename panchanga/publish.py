@@ -3,7 +3,7 @@ Second half of a run: checks what the first half found, puts it into the calenda
 
 Only this half has the key. It never opens a file from the internet, and it takes nothing on trust. The calendar must
 follow every rule that phones check, its tithis must agree with the calculation, and a year that is official keeps its
-month lengths.
+month lengths. From the first half it takes only this year and the next, and only with their tithis.
 """
 import json
 from datetime import date, timedelta
@@ -27,8 +27,13 @@ def publish(folder: Path, found_text: str, key_text: str, today: date) -> List[s
     calendar = calendar_file.parse(_read(folder, CALENDAR))
     sources = json.loads(_read(folder, SOURCES))
     problems = list(found["problems"])
+    this_year = calendar.year_of(today).number
     for year in found["years"]:
+        if year["number"] not in (this_year, this_year + 1):  # the committee has no others online
+            raise NotACalendar(f"{year['number']} can't be out yet, or was long ago")
         calendar = calendar.with_panchanga(year["number"], year["months"], year["tithis"])
+        if not year["tithis"]:  # only they can be held against the calculation
+            raise NotACalendar(f"{year['number']} came without its tithis")
         sources["years"][str(year["number"])] = {"pdf": year["pdf"], "sha256": year["sha256"],
                                                  "read_on": today.isoformat()}
     if found.get("site") == "":

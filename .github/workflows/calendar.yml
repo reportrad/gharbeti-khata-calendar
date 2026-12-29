@@ -48,6 +48,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The key is kept there, where only main can use it. README.md says how that is set
+    environment: calendar-key
     permissions:
       contents: write
       issues: write
