@@ -56,7 +56,20 @@ class TellTest(unittest.TestCase):
 
         self.assertEqual(("", 1), self.tell(f"{first}\n{second}\n", "5", f"{first}\r\nBye\nNew:\r\n{second}"))
 
+    def test_a_site_that_stays_silent_is_told_once_whatever_the_reason(self):
+        silent = "- The committee's site could not be read since 2026-04-14: "
+        told, _ = self.tell(f"{silent}HTTP Error 502.\n", "5", f"Look:\n{silent}timed out.\nBye")
+        self.assertEqual("", told)
+
+        told, _ = self.tell(f"{silent.replace('04-14', '05-20')}timed out.\n", "5", f"Look:\n{silent}timed out.\nBye")
+        self.assertIn("2026-05-20: timed out.", told)
+
     def test_a_run_that_stopped_is_a_problem_too(self):
+        stopped, known = "- The run stopped before it finished.", "- 2084 is late."
         told, ended = self.tell(so_far="failure")
-        self.assertIn("The run stopped before it finished.", told)
+        self.assertIn(stopped, told)
         self.assertEqual(1, ended)
+
+        told, _ = self.tell(f"{known}\n", "5", f"Look:\n{known}\nBye", so_far="failure")
+        self.assertIn(stopped, told)
+        self.assertNotIn(known, told)

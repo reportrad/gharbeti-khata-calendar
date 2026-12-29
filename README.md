@@ -42,7 +42,13 @@ A tithi that the calculation rules out is refused here too.
 
 The private half is only in the secret `CALENDAR_KEY` of this repository’s environment `calendar-key`. It never goes into a file, an issue or a chat. Whoever has it could sign a false calendar.
 
-Under Settings → Environments, `calendar-key` lets only the branch `main` use it. As a secret of the whole repository, anybody who may write to any branch could take it. GitHub never shows a secret again, so the old one is deleted only after a run has signed with the new one.
+As a secret of the whole repository, anybody who may write to any of its branches could take it. In an environment that only the branch `main` may use, they can’t. This is how it gets there, in this order:
+
+1. Open Settings → Environments → `calendar-key`. GitHub makes it by itself at the next run, but without a rule. If it isn’t there yet, press “New environment” and give it that name.
+2. Under “Deployment branches and tags” choose “Selected branches and tags”, and add the branch `main`. Without this rule every branch can still use the key.
+3. Under “Environment secrets” add `CALENDAR_KEY` with the private half.
+4. Open the calendar run and press “Run workflow”. It has to end green.
+5. Only then delete `CALENDAR_KEY` under Settings → Secrets and variables → Actions → “Repository secrets”. GitHub never shows a secret again, so nothing may be deleted before the new one has signed.
 
 Changing to another key takes three steps, in this order. Until the last one is done, phones keep the calendar they have.
 

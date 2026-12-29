@@ -11,7 +11,7 @@ if [ "$SO_FAR" = success ] && [ ! -s problems.txt ]; then
   exit 0
 fi
 
-[ -s problems.txt ] || echo "- The run stopped before it finished." > problems.txt
+[ "$SO_FAR" = success ] || echo "- The run stopped before it finished." >> problems.txt
 cat problems.txt
 if [ -z "$open" ]; then
   gh issue create --title "$title" --body "@$GITHUB_REPOSITORY_OWNER The look at the government's calendar needs a person:
@@ -22,8 +22,12 @@ Phones keep the calendar they have, so nothing is broken. **What to do:** copy t
 
 [The run that found it]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
 else
-  said=$(gh issue view "$open" --json body,comments --jq '[.body, .comments[].body] | join("\n")')
-  new=$(grep --fixed-strings --line-regexp --invert-match --file <(echo "$said" | tr -d '\r') problems.txt || true)
+  # A site that is silent has another reason each day, such as a page that is late or one that isn't there
+  without_reason() { tr -d '\r' | sed 's/\(could not be read since [^:]*\):.*/\1/'; }
+  said=$(gh issue view "$open" --json body,comments --jq '[.body, .comments[].body] | join("\n")' | without_reason)
+  new=$(while IFS= read -r problem; do
+    grep --quiet --fixed-strings --line-regexp -- "$(without_reason <<< "$problem")" <<< "$said" || echo "$problem"
+  done < problems.txt)
   [ -z "$new" ] || gh issue comment "$open" --body "@$GITHUB_REPOSITORY_OWNER There is something new:
 
 $new
