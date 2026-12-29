@@ -24,9 +24,9 @@ Every Monday at 7:00 in the morning in Kathmandu, and every day in April and May
 2. checks each one against the days of the English calendar, the end times printed beside it, and a calculation by the Surya Siddhanta, the committee’s own method;
 3. puts the year into `calendar.txt`, raises the issue number by one, and signs the file.
 
-Nothing is guessed. If one day doesn’t fit, the whole year is refused and phones keep the calendar they have. Then the run opens an [issue](../../issues) here that says what is wrong. It does the same when the site can’t be read for three weeks, or when a year is a month old and still not here.
+Nothing is guessed. If one day doesn’t fit, the whole year is refused and phones keep the calendar they have. Then the run opens an [issue](../../issues) here that says what is wrong. It does the same when the site can’t be read for three weeks, or when a year is a month old and still not here. While that issue is open, another problem is added to it.
 
-The program that opens the PDFs runs on a separate machine without the key, so a harmful PDF can’t take it.
+The program that opens the PDFs runs on a separate machine without the key, so a harmful PDF can’t take it. From there only this year and the next are taken, and only with the tithi of every day, which the calculation then checks.
 
 **If the runs themselves stop,** nobody is told, because an issue is opened only by a run. So every run leaves its day as `last_run` in [sources.json](sources.json), also when the site is down. When that day is more than two weeks old, open [the calendar run](../../actions/workflows/calendar.yml), press “Enable workflow” if it is there, and then “Run workflow”. GitHub [stops timed runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) in a public repository where nothing happens for 60 days. The day that each run leaves is a change, so that shouldn’t happen here.
 
@@ -40,7 +40,15 @@ A tithi that the calculation rules out is refused here too.
 
 ## The key
 
-The private half is only in this repository’s secret `CALENDAR_KEY`. It never goes into a file, an issue or a chat. Whoever has it could sign a false calendar.
+The private half is only in the secret `CALENDAR_KEY` of this repository’s environment `calendar-key`. It never goes into a file, an issue or a chat. Whoever has it could sign a false calendar.
+
+As a secret of the whole repository, anybody who may write to any of its branches could take it. In an environment that only the branch `main` may use, they can’t. This is how it gets there, in this order:
+
+1. Open Settings → Environments → `calendar-key`. GitHub makes it by itself at the next run, but without a rule. If it isn’t there yet, press “New environment” and give it that name.
+2. Under “Deployment branches and tags” choose “Selected branches and tags”, and add the branch `main`. Without this rule every branch can still use the key.
+3. Under “Environment secrets” add `CALENDAR_KEY` with the private half.
+4. Open the calendar run and press “Run workflow”. It has to end green.
+5. Only then delete `CALENDAR_KEY` under Settings → Secrets and variables → Actions → “Repository secrets”. GitHub never shows a secret again, so nothing may be deleted before the new one has signed.
 
 Changing to another key takes three steps, in this order. Until the last one is done, phones keep the calendar they have.
 

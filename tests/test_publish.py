@@ -93,6 +93,20 @@ class PublishTest(unittest.TestCase):
             self.publish(found)
         self.assertEqual(before, self.files())
 
+    def test_a_year_far_ahead_or_one_without_tithis_is_not_published(self):
+        """Each new year makes the next one possible, so a first half that was taken over could go on to the end."""
+        self.publish(FOUND_2083)
+        before = self.files()
+        ahead = [{"number": number, "months": list(YEAR_2083.months), "tithis": [], "pdf": "", "sha256": ""}
+                 for number in range(2084, 2096)]
+
+        with self.assertRaisesRegex(NotACalendar, "2084 came without its tithis"):
+            self.publish({**NOTHING_NEW, "years": ahead})
+        for number in (2082, 2085):
+            with self.assertRaisesRegex(NotACalendar, f"{number} can't be out yet, or was long ago"):
+                self.publish({**NOTHING_NEW, "years": [{**FOUND_2083["years"][0], "number": number}]})
+        self.assertEqual(before, self.files())
+
     def test_other_month_lengths_for_an_official_year_are_not_published(self):
         self.publish(FOUND_2083)
         found = {**FOUND_2083, "years": [{**FOUND_2083["years"][0], "months": [32, 30, *YEAR_2083.months[2:]]}]}
